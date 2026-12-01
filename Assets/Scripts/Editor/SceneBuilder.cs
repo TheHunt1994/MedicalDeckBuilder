@@ -133,20 +133,39 @@ namespace MedicalDeck.EditorTools
             }
 
             var handRow = SceneBuilderHelpers.CreatePanel(root, "PlayerHandRow", new Vector2(0.1f, 0.02f), new Vector2(0.9f, 0.26f));
+            var enemyHandRow = SceneBuilderHelpers.CreatePanel(root, "EnemyHandRow", new Vector2(0.1f, 0.83f), new Vector2(0.9f, 0.97f));
             var cardPrefab = SceneBuilderHelpers.CreateCardPrefabAsset();
             var handViewGo = new GameObject("CardHandView");
             var handView = handViewGo.AddComponent<MedicalDeck.UI.CardHandView>();
+            var enemyHandViewGo = new GameObject("EnemyCardHandView");
+            var enemyHandView = enemyHandViewGo.AddComponent<MedicalDeck.UI.CardHandView>();
+
+            var playerDeckPile = SceneBuilderHelpers.CreatePileImage(root, "PlayerDeckPile", new Vector2(0.01f, 0.02f), new Vector2(50, 65), new Vector2(100, 130));
+            var playerDiscardPile = SceneBuilderHelpers.CreatePileImage(root, "PlayerDiscardPile", new Vector2(0.91f, 0.02f), new Vector2(50, 65), new Vector2(100, 130));
+            var enemyDeckPile = SceneBuilderHelpers.CreatePileImage(root, "EnemyDeckPile", new Vector2(0.91f, 0.98f), new Vector2(50, -65), new Vector2(100, 130));
+            var enemyDiscardPile = SceneBuilderHelpers.CreatePileImage(root, "EnemyDiscardPile", new Vector2(0.01f, 0.98f), new Vector2(50, -65), new Vector2(100, 130));
+
+            var cursorGo = new GameObject("EnemyCursor", typeof(RectTransform), typeof(Image));
+            var cursor = (RectTransform)cursorGo.transform;
+            cursor.SetParent(root, false);
+            cursor.anchorMin = Vector2.zero;
+            cursor.anchorMax = Vector2.zero;
+            cursor.sizeDelta = new Vector2(36, 36);
+            cursor.anchoredPosition = new Vector2(960, 540);
+            cursorGo.GetComponent<Image>().color = new Color(1f, 0.25f, 0.25f, 0.9f);
+            cursorGo.SetActive(false);
 
             var battleUIGo = new GameObject("BattleUI");
             var battleUI = battleUIGo.AddComponent<MedicalDeck.UI.BattleUIController>();
 
-            BuildBattleHud(root, battleUI, matchGo, match, playerDeck, enemyDeck);
+            BuildBattleHud(root, battleUI, matchGo, match, playerDeck, enemyDeck, playerDeckPile, playerDiscardPile, enemyDeckPile, enemyDiscardPile);
 
             var so = new SerializedObject(match);
             SceneBuilderHelpers.SetProp(so, "playerDeck", playerDeck);
             SceneBuilderHelpers.SetProp(so, "enemyDeck", enemyDeck);
             SceneBuilderHelpers.SetProp(so, "battleUI", battleUI);
             SceneBuilderHelpers.SetProp(so, "playerHandView", handView);
+            SceneBuilderHelpers.SetProp(so, "enemyHandView", enemyHandView);
             var pfField = so.FindProperty("playerFamilyViews");
             pfField.arraySize = familyCount;
             for (int i = 0; i < familyCount; i++) pfField.GetArrayElementAtIndex(i).objectReferenceValue = playerViews[i];
@@ -165,7 +184,23 @@ namespace MedicalDeck.EditorTools
             SceneBuilderHelpers.SetProp(handSo, "match", match);
             SceneBuilderHelpers.SetProp(handSo, "cardContainer", handRow);
             SceneBuilderHelpers.SetProp(handSo, "cardViewPrefab", cardPrefab.GetComponent<MedicalDeck.UI.CardView>());
+            SceneBuilderHelpers.SetProp(handSo, "drawSourceAnchor", (RectTransform)playerDeckPile.transform);
             handSo.ApplyModifiedPropertiesWithoutUndo();
+
+            var enemyHandSo = new SerializedObject(enemyHandView);
+            SceneBuilderHelpers.SetProp(enemyHandSo, "match", match);
+            SceneBuilderHelpers.SetProp(enemyHandSo, "deckOverride", enemyDeck);
+            SceneBuilderHelpers.SetProp(enemyHandSo, "cardContainer", enemyHandRow);
+            SceneBuilderHelpers.SetProp(enemyHandSo, "cardViewPrefab", cardPrefab.GetComponent<MedicalDeck.UI.CardView>());
+            SceneBuilderHelpers.SetProp(enemyHandSo, "drawSourceAnchor", (RectTransform)enemyDeckPile.transform);
+            enemyHandSo.Update();
+            var faceDownProp = enemyHandSo.FindProperty("faceDown");
+            if (faceDownProp != null) faceDownProp.boolValue = true;
+            enemyHandSo.ApplyModifiedPropertiesWithoutUndo();
+
+            var aiSo = new SerializedObject(matchGo.GetComponent<EnemyAI>());
+            SceneBuilderHelpers.SetProp(aiSo, "enemyCursor", cursor);
+            aiSo.ApplyModifiedPropertiesWithoutUndo();
 
             var playerDeckSo = new SerializedObject(playerDeck);
             var playerCards = SceneBuilderHelpers.FindAllCards();
@@ -206,35 +241,35 @@ namespace MedicalDeck.EditorTools
             rect.sizeDelta = new Vector2(400, 30);
         }
 
-        private static void BuildBattleHud(RectTransform root, MedicalDeck.UI.BattleUIController battleUI, GameObject matchGo, MatchManager match, DeckManager playerDeck, DeckManager enemyDeck)
+        private static void BuildBattleHud(RectTransform root, MedicalDeck.UI.BattleUIController battleUI, GameObject matchGo, MatchManager match, DeckManager playerDeck, DeckManager enemyDeck, Image playerDeckPile, Image playerDiscardPile, Image enemyDeckPile, Image enemyDiscardPile)
         {
-            var roundLabel = SceneBuilderHelpers.CreateText(root, "RoundLabel", "Round 1/15", new Vector2(0, -30), new Vector2(200, 40), 26, TextAnchor.MiddleCenter);
-            ((RectTransform)roundLabel.transform).anchorMin = new Vector2(0.5f, 1f);
-            ((RectTransform)roundLabel.transform).anchorMax = new Vector2(0.5f, 1f);
+            var roundLabel = SceneBuilderHelpers.CreateText(root, "RoundLabel", "Round 1/15", new Vector2(230, -30), new Vector2(200, 40), 26, TextAnchor.MiddleLeft);
+            ((RectTransform)roundLabel.transform).anchorMin = new Vector2(0f, 1f);
+            ((RectTransform)roundLabel.transform).anchorMax = new Vector2(0f, 1f);
 
-            var phaseLabel = SceneBuilderHelpers.CreateText(root, "PhaseLabel", "", new Vector2(0, -70), new Vector2(300, 40), 22, TextAnchor.MiddleCenter);
-            ((RectTransform)phaseLabel.transform).anchorMin = new Vector2(0.5f, 1f);
-            ((RectTransform)phaseLabel.transform).anchorMax = new Vector2(0.5f, 1f);
+            var phaseLabel = SceneBuilderHelpers.CreateText(root, "PhaseLabel", "", new Vector2(230, -70), new Vector2(300, 40), 22, TextAnchor.MiddleLeft);
+            ((RectTransform)phaseLabel.transform).anchorMin = new Vector2(0f, 1f);
+            ((RectTransform)phaseLabel.transform).anchorMax = new Vector2(0f, 1f);
 
             var promptText = SceneBuilderHelpers.CreateText(root, "PromptText", "Your turn", new Vector2(0, 20), new Vector2(600, 40), 20, TextAnchor.MiddleCenter);
             ((RectTransform)promptText.transform).anchorMin = new Vector2(0.5f, 0.27f);
             ((RectTransform)promptText.transform).anchorMax = new Vector2(0.5f, 0.27f);
 
-            var playerDeckText = SceneBuilderHelpers.CreateText(root, "PlayerDeckCount", "Deck: 0", new Vector2(120, 60), new Vector2(200, 40), 20, TextAnchor.MiddleLeft);
-            ((RectTransform)playerDeckText.transform).anchorMin = new Vector2(0f, 0.5f);
-            ((RectTransform)playerDeckText.transform).anchorMax = new Vector2(0f, 0.5f);
+            var playerDeckText = SceneBuilderHelpers.CreateText(root, "PlayerDeckCount", "Deck: 0", new Vector2(50, 65), new Vector2(100, 40), 20, TextAnchor.MiddleCenter);
+            ((RectTransform)playerDeckText.transform).anchorMin = new Vector2(0.01f, 0.02f);
+            ((RectTransform)playerDeckText.transform).anchorMax = new Vector2(0.01f, 0.02f);
 
-            var playerDiscardText = SceneBuilderHelpers.CreateText(root, "PlayerDiscardCount", "Discard: 0", new Vector2(120, 10), new Vector2(200, 40), 20, TextAnchor.MiddleLeft);
-            ((RectTransform)playerDiscardText.transform).anchorMin = new Vector2(0f, 0.5f);
-            ((RectTransform)playerDiscardText.transform).anchorMax = new Vector2(0f, 0.5f);
+            var playerDiscardText = SceneBuilderHelpers.CreateText(root, "PlayerDiscardCount", "Discard: 0", new Vector2(50, 65), new Vector2(100, 40), 20, TextAnchor.MiddleCenter);
+            ((RectTransform)playerDiscardText.transform).anchorMin = new Vector2(0.91f, 0.02f);
+            ((RectTransform)playerDiscardText.transform).anchorMax = new Vector2(0.91f, 0.02f);
 
-            var enemyDeckText = SceneBuilderHelpers.CreateText(root, "EnemyDeckCount", "Enemy Deck: 0", new Vector2(-120, 60), new Vector2(200, 40), 20, TextAnchor.MiddleRight);
-            ((RectTransform)enemyDeckText.transform).anchorMin = new Vector2(1f, 0.5f);
-            ((RectTransform)enemyDeckText.transform).anchorMax = new Vector2(1f, 0.5f);
+            var enemyDeckText = SceneBuilderHelpers.CreateText(root, "EnemyDeckCount", "Enemy Deck: 0", new Vector2(50, -65), new Vector2(100, 40), 18, TextAnchor.MiddleCenter);
+            ((RectTransform)enemyDeckText.transform).anchorMin = new Vector2(0.91f, 0.98f);
+            ((RectTransform)enemyDeckText.transform).anchorMax = new Vector2(0.91f, 0.98f);
 
-            var enemyDiscardText = SceneBuilderHelpers.CreateText(root, "EnemyDiscardCount", "Enemy Discard: 0", new Vector2(-120, 10), new Vector2(200, 40), 20, TextAnchor.MiddleRight);
-            ((RectTransform)enemyDiscardText.transform).anchorMin = new Vector2(1f, 0.5f);
-            ((RectTransform)enemyDiscardText.transform).anchorMax = new Vector2(1f, 0.5f);
+            var enemyDiscardText = SceneBuilderHelpers.CreateText(root, "EnemyDiscardCount", "Enemy Discard: 0", new Vector2(50, -65), new Vector2(100, 40), 18, TextAnchor.MiddleCenter);
+            ((RectTransform)enemyDiscardText.transform).anchorMin = new Vector2(0.01f, 0.98f);
+            ((RectTransform)enemyDiscardText.transform).anchorMax = new Vector2(0.01f, 0.98f);
 
             var playButton = SceneBuilderHelpers.CreateButton(root, "PlayButton", "PLAY", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-320, 40), new Vector2(-160, 90));
             var discardButton = SceneBuilderHelpers.CreateButton(root, "DiscardButton", "DISCARD", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-150, 40), new Vector2(10, 90));
@@ -260,6 +295,10 @@ namespace MedicalDeck.EditorTools
             SceneBuilderHelpers.SetProp(so, "endTurnButton", endTurnButton);
             SceneBuilderHelpers.SetProp(so, "gameOverPanel", gameOverPanel.gameObject);
             SceneBuilderHelpers.SetProp(so, "gameOverText", gameOverText);
+            SceneBuilderHelpers.SetProp(so, "playerDeckPileImage", playerDeckPile);
+            SceneBuilderHelpers.SetProp(so, "playerDiscardPileImage", playerDiscardPile);
+            SceneBuilderHelpers.SetProp(so, "enemyDeckPileImage", enemyDeckPile);
+            SceneBuilderHelpers.SetProp(so, "enemyDiscardPileImage", enemyDiscardPile);
             so.ApplyModifiedPropertiesWithoutUndo();
         }
     }

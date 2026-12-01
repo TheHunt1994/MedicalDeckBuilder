@@ -42,6 +42,7 @@ namespace MedicalDeck.Gameplay
 
         public event System.Action<FamilyMember> OnStatsChanged;
         public event System.Action<FamilyMember> OnDeath;
+        public event System.Action<string, Color> OnEffectText;
 
         public FamilyMember(FamilyMemberData data, FamilySide side)
         {
@@ -54,8 +55,10 @@ namespace MedicalDeck.Gameplay
         public void ApplyDamage(int amount)
         {
             if (amount <= 0 || IsDead) return;
+            int before = CurrentHealth;
             CurrentHealth = Mathf.Max(0, CurrentHealth - amount);
             CheckDeath();
+            if (before > CurrentHealth) FireEffectText($"-{before - CurrentHealth}", new Color(1f, 0.35f, 0.35f));
             OnStatsChanged?.Invoke(this);
         }
 
@@ -63,27 +66,34 @@ namespace MedicalDeck.Gameplay
         {
             if (amount <= 0 || IsDead) return;
             Infection += amount;
+            FireEffectText($"?+{amount}", new Color(0.45f, 0.95f, 0.45f));
             OnStatsChanged?.Invoke(this);
         }
 
         public void ApplyHeal(int amount)
         {
             if (amount <= 0 || IsDead) return;
+            int before = CurrentHealth;
             CurrentHealth = Mathf.Min(CurrentHealth + amount, Data.maxHealth);
+            if (CurrentHealth > before) FireEffectText($"+{CurrentHealth - before}", new Color(0.35f, 1f, 0.45f));
             OnStatsChanged?.Invoke(this);
         }
 
         public void RestoreFullHealth()
         {
             if (IsDead) return;
+            int before = CurrentHealth;
             CurrentHealth = Data.maxHealth + GetBuffAmount("max_health");
+            if (CurrentHealth > before) FireEffectText($"+{CurrentHealth - before}", new Color(0.35f, 1f, 0.45f));
             OnStatsChanged?.Invoke(this);
         }
 
         public void CleanseInfection(int amount)
         {
             if (amount <= 0 || IsDead) return;
+            int before = Infection;
             Infection = Mathf.Max(0, Infection - amount);
+            if (before > Infection) FireEffectText($"-?{before - Infection}", new Color(0.4f, 0.8f, 1f));
             OnStatsChanged?.Invoke(this);
         }
 
@@ -91,6 +101,7 @@ namespace MedicalDeck.Gameplay
         {
             if (IsDead || Infection <= 0 || percent <= 0) return;
             Infection += Mathf.RoundToInt(Infection * percent / 100f);
+            FireEffectText($"?{Infection}", new Color(0.45f, 0.95f, 0.45f));
             OnStatsChanged?.Invoke(this);
         }
 
@@ -109,6 +120,7 @@ namespace MedicalDeck.Gameplay
             {
                 buffs.Add(new ActiveBuff { buffId = buffId, amount = amount, remainingRounds = duration });
             }
+            FireEffectText($"[{buffId} +{amount}]", new Color(1f, 0.9f, 0.3f));
             OnStatsChanged?.Invoke(this);
         }
 
@@ -133,6 +145,11 @@ namespace MedicalDeck.Gameplay
         {
             if (IsDead || Infection <= 0) return;
             ApplyDamage(Infection * damagePerStack);
+        }
+
+        private void FireEffectText(string text, Color color)
+        {
+            OnEffectText?.Invoke(text, color);
         }
 
         private void CheckDeath()

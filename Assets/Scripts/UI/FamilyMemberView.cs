@@ -15,9 +15,12 @@ namespace MedicalDeck.UI
         [SerializeField] private GameObject highlightObject;
         [SerializeField] private GameObject deadOverlayObject;
         [SerializeField] private Button selectButton;
+        [SerializeField] private Text effectText;
 
         private FamilyMember member;
         private MatchManager match;
+        private Image highlightImage;
+        private Coroutine effectRoutine;
 
         public FamilyMember Member => member;
 
@@ -26,6 +29,7 @@ namespace MedicalDeck.UI
             if (selectButton == null) selectButton = GetComponent<Button>();
             selectButton.onClick.AddListener(HandleClicked);
             if (artImage != null) artImage.preserveAspect = true;
+            if (highlightObject != null) highlightImage = highlightObject.GetComponent<Image>();
         }
 
         public void Bind(FamilyMember familyMember)
@@ -36,6 +40,8 @@ namespace MedicalDeck.UI
             member.OnStatsChanged += HandleStatsChanged;
             member.OnDeath -= HandleDeath;
             member.OnDeath += HandleDeath;
+            member.OnEffectText -= HandleEffectText;
+            member.OnEffectText += HandleEffectText;
             Refresh();
         }
 
@@ -66,7 +72,47 @@ namespace MedicalDeck.UI
 
         public void SetHighlighted(bool on)
         {
-            if (highlightObject != null) highlightObject.SetActive(on);
+            if (highlightObject == null) return;
+            highlightObject.SetActive(on);
+            if (highlightImage != null) highlightImage.color = new Color(1f, 0.9f, 0.2f, 0.35f);
+        }
+
+        public void SetTargetableHighlight(bool on)
+        {
+            if (highlightObject == null) return;
+            highlightObject.SetActive(on);
+            if (highlightImage != null) highlightImage.color = new Color(1f, 0.15f, 0.15f, 0.5f);
+        }
+
+        private void HandleEffectText(string text, Color color) => ShowEffectText(text, color);
+
+        public void ShowEffectText(string text, Color color)
+        {
+            if (effectText == null) return;
+            effectText.text = text;
+            effectText.color = color;
+            effectText.gameObject.SetActive(true);
+            if (effectRoutine != null) StopCoroutine(effectRoutine);
+            effectRoutine = StartCoroutine(FloatEffectText());
+        }
+
+        private System.Collections.IEnumerator FloatEffectText()
+        {
+            var rect = (RectTransform)effectText.transform;
+            Vector2 start = rect.anchoredPosition;
+            float duration = 1f;
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                float k = Mathf.Clamp01(elapsed / duration);
+                rect.anchoredPosition = start + new Vector2(0f, 60f * k);
+                var c = effectText.color;
+                c.a = 1f - k;
+                effectText.color = c;
+                yield return null;
+            }
+            effectText.gameObject.SetActive(false);
         }
 
         private void HandleClicked()

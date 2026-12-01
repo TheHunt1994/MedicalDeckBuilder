@@ -32,6 +32,7 @@ namespace MedicalDeck.Gameplay
         [Header("UI")]
         [SerializeField] private BattleUIController battleUI;
         [SerializeField] private CardHandView playerHandView;
+        [SerializeField] private CardHandView enemyHandView;
 
         private MatchPhase phase = MatchPhase.Idle;
         private int currentRound = 1;
@@ -49,6 +50,7 @@ namespace MedicalDeck.Gameplay
         public DeckManager EnemyDeck => enemyDeck;
         public IReadOnlyList<FamilyMember> PlayerFamily => playerFamily;
         public IReadOnlyList<FamilyMember> EnemyFamily => enemyFamily;
+        public CardHandView EnemyHandView => enemyHandView;
 
         public event System.Action<MatchPhase, int> OnPhaseChanged;
         public event System.Action<FamilySide> OnMatchEnded;
@@ -66,6 +68,7 @@ namespace MedicalDeck.Gameplay
             enemyDeck.BuildDrawPile();
             playerDeck.DrawCards(HandSize);
             enemyDeck.DrawCards(HandSize);
+            if (enemyHandView != null) enemyHandView.RebuildHand();
             battleUI.RefreshAll();
             BeginTurn(FamilySide.Player);
         }
@@ -141,6 +144,7 @@ namespace MedicalDeck.Gameplay
 
                 playerDeck.DrawCards(HandSize);
                 enemyDeck.DrawCards(HandSize);
+                if (enemyHandView != null) enemyHandView.RebuildHand();
                 BeginTurn(FamilySide.Player);
             }
         }
@@ -231,6 +235,7 @@ namespace MedicalDeck.Gameplay
 
             playerDeck.DiscardCard(pendingCard);
             playerHandView.RebuildHand();
+            battleUI.RefreshPiles();
             battleUI.SetPromptText($"Played '{pendingCard.cardName}'.");
             pendingCard = null;
             pendingTarget = null;
@@ -243,6 +248,7 @@ namespace MedicalDeck.Gameplay
             if (!waitingForTarget || pendingCard == null) return false;
             playerDeck.DiscardCard(pendingCard);
             playerHandView.RebuildHand();
+            battleUI.RefreshPiles();
             battleUI.SetPromptText($"Discarded '{pendingCard.cardName}'.");
             pendingCard = null;
             pendingTarget = null;
@@ -266,15 +272,52 @@ namespace MedicalDeck.Gameplay
             return !targetIsAlly;
         }
 
+        public void HighlightValidTargets(CardData card, bool on)
+        {
+            if (card == null) return;
+            foreach (var v in AllFamilyViews())
+            {
+                if (v != null && v.Member != null)
+                    v.SetTargetableHighlight(on && IsValidTarget(card, v.Member));
+            }
+        }
+
+        public void SetTargetHighlight(FamilyMember target, bool on)
+        {
+            if (target == null) return;
+            foreach (var v in AllFamilyViews())
+            {
+                if (v != null && v.Member == target) v.SetTargetableHighlight(on);
+            }
+        }
+
+        public Vector2 GetMemberViewPosition(FamilyMember member)
+        {
+            foreach (var v in AllFamilyViews())
+            {
+                if (v != null && v.Member == member) return v.transform.position;
+            }
+            return Vector2.zero;
+        }
+
+        private System.Collections.Generic.IEnumerable<FamilyMemberView> AllFamilyViews()
+        {
+            if (playerFamilyViews != null) foreach (var v in playerFamilyViews) yield return v;
+            if (enemyFamilyViews != null) foreach (var v in enemyFamilyViews) yield return v;
+        }
+
         public void PlayerRequestDraw(int count)
         {
             playerDeck.DrawCards(count);
             playerHandView.RebuildHand();
+            battleUI.RefreshPiles();
         }
 
         public void EnemyRequestDraw(int count)
         {
             enemyDeck.DrawCards(count);
+            if (enemyHandView != null) enemyHandView.RebuildHand();
+            battleUI.RefreshPiles();
         }
 
         public void PlayEnemyCard(CardData card, FamilyMember target)
@@ -285,6 +328,8 @@ namespace MedicalDeck.Gameplay
                 EffectExecutor.Execute(effect, target, EnemyRequestDraw);
             }
             enemyDeck.DiscardCard(card);
+            if (enemyHandView != null) enemyHandView.RebuildHand();
+            battleUI.RefreshPiles();
         }
 
         public FamilyMember GetRandomAliveMember(FamilySide side)

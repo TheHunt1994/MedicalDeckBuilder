@@ -198,6 +198,8 @@ namespace MedicalDeck.EditorTools
             var healthText = CreateText(go.transform, "HealthText", "20/20", new Vector2(0, 20), new Vector2(160, 30), 20, TextAnchor.MiddleCenter);
             var infectionText = CreateText(go.transform, "InfectionText", "", new Vector2(0, -10), new Vector2(160, 30), 20, TextAnchor.MiddleCenter);
             var buffText = CreateText(go.transform, "BuffText", "", new Vector2(0, -40), new Vector2(160, 30), 14, TextAnchor.MiddleCenter);
+            var effectText = CreateText(go.transform, "EffectText", "", new Vector2(0, 0), new Vector2(200, 40), 22, TextAnchor.MiddleCenter);
+            effectText.gameObject.SetActive(false);
             var artImage = CreateImage(go.transform, "Art", new Vector2(0, 10), new Vector2(140, 90), new Color(0.7f, 0.7f, 0.7f));
             var infectionOverlay = CreateImage(go.transform, "InfectionOverlay", new Vector2(0, 10), new Vector2(140, 90), new Color(0.2f, 0.8f, 0.2f, 0.35f));
             infectionOverlay.gameObject.SetActive(false);
@@ -213,6 +215,7 @@ namespace MedicalDeck.EditorTools
             SetProp(so, "healthText", healthText);
             SetProp(so, "infectionText", infectionText);
             SetProp(so, "buffText", buffText);
+            SetProp(so, "effectText", effectText);
             SetProp(so, "artImage", artImage);
             SetProp(so, "infectionOverlayImage", infectionOverlay);
             SetProp(so, "highlightObject", highlight.gameObject);
@@ -252,12 +255,16 @@ namespace MedicalDeck.EditorTools
             var highlight = CreateImage(go.transform, "SelectionHighlight", Vector2.zero, Vector2.zero, new Color(1f, 0.9f, 0.2f, 0.4f));
             StretchToParent((RectTransform)highlight.transform, -4);
             highlight.gameObject.SetActive(false);
+            var backImage = CreateImage(go.transform, "CardBack", Vector2.zero, Vector2.zero, new Color(0.35f, 0.35f, 0.45f));
+            StretchToParent((RectTransform)backImage.transform, 0);
+            backImage.gameObject.SetActive(false);
 
             var so = new SerializedObject(view);
             SetProp(so, "cardNameText", nameText);
             SetProp(so, "descriptionText", descText);
             SetProp(so, "artImage", artImage);
             SetProp(so, "frameImage", go.GetComponent<Image>());
+            SetProp(so, "cardBackImage", backImage);
             SetProp(so, "selectionHighlight", highlight.gameObject);
             SetProp(so, "cardButton", go.GetComponent<Button>());
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -341,6 +348,15 @@ namespace MedicalDeck.EditorTools
             var prefab = PrefabUtility.SaveAsPrefabAsset(go, path);
             UnityEngine.Object.DestroyImmediate(go);
             return prefab;
+        }
+
+        public static Image CreatePileImage(Transform parent, string name, Vector2 anchor, Vector2 anchoredPosition, Vector2 size)
+        {
+            var image = CreateImage(parent, name, anchoredPosition, size, new Color(0.55f, 0.55f, 0.6f));
+            var rect = (RectTransform)image.transform;
+            rect.anchorMin = anchor;
+            rect.anchorMax = anchor;
+            return image;
         }
 
         public static void SetProp(SerializedObject so, string field, UnityEngine.Object value)

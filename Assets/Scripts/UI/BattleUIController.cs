@@ -16,6 +16,13 @@ namespace MedicalDeck.UI
         [SerializeField] private Text playerDeckCountText;
         [SerializeField] private Text playerDiscardCountText;
 
+        [Header("Pile visuals")]
+        [SerializeField] private Image playerDeckPileImage;
+        [SerializeField] private Image playerDiscardPileImage;
+        [SerializeField] private Image enemyDeckPileImage;
+        [SerializeField] private Image enemyDiscardPileImage;
+        [SerializeField] private Sprite deckPileSprite;
+
         [Header("Action Buttons")]
         [SerializeField] private Button playButton;
         [SerializeField] private Button discardButton;
@@ -42,6 +49,7 @@ namespace MedicalDeck.UI
             if (discardButton != null) discardButton.onClick.AddListener(HandleDiscardClicked);
             if (endTurnButton != null) endTurnButton.onClick.AddListener(HandleEndTurnClicked);
             RefreshAll();
+            ApplyPileSprites();
         }
 
         private void OnDestroy()
@@ -63,6 +71,18 @@ namespace MedicalDeck.UI
             if (enemyDiscardCountText != null) enemyDiscardCountText.text = $"Enemy Discard: {match.EnemyDeck.DiscardPileCount}";
             if (playerDeckCountText != null) playerDeckCountText.text = $"Deck: {match.PlayerDeck.DrawPileCount}";
             if (playerDiscardCountText != null) playerDiscardCountText.text = $"Discard: {match.PlayerDeck.DiscardPileCount}";
+            if (playerDeckPileImage != null) playerDeckPileImage.enabled = match.PlayerDeck.DrawPileCount > 0;
+            if (playerDiscardPileImage != null) playerDiscardPileImage.enabled = match.PlayerDeck.DiscardPileCount > 0;
+            if (enemyDeckPileImage != null) enemyDeckPileImage.enabled = match.EnemyDeck.DrawPileCount > 0;
+            if (enemyDiscardPileImage != null) enemyDiscardPileImage.enabled = match.EnemyDeck.DiscardPileCount > 0;
+            ApplyPileSprites();
+        }
+
+        private void ApplyPileSprites()
+        {
+            if (deckPileSprite == null) return;
+            if (playerDeckPileImage != null) playerDeckPileImage.sprite = deckPileSprite;
+            if (enemyDeckPileImage != null) enemyDeckPileImage.sprite = deckPileSprite;
         }
 
         public void RefreshStats()

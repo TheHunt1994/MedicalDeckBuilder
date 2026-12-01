@@ -7,6 +7,8 @@ namespace MedicalDeck.Gameplay
     public class EnemyAI : MonoBehaviour
     {
         [SerializeField] private float turnDelaySeconds = 1f;
+        [SerializeField] private RectTransform enemyCursor;
+        [SerializeField] private float cursorSpeed = 650f;
 
         public void TakeTurn(MatchManager match)
         {
@@ -16,6 +18,7 @@ namespace MedicalDeck.Gameplay
         private System.Collections.IEnumerator RunTurn(MatchManager match)
         {
             yield return new WaitForSeconds(turnDelaySeconds);
+            if (enemyCursor != null) enemyCursor.gameObject.SetActive(true);
 
             int plays = Random.Range(1, 3);
             for (int i = 0; i < plays; i++)
@@ -29,14 +32,52 @@ namespace MedicalDeck.Gameplay
                 PickCardAndTarget(match, hand, ref chosen, ref target);
                 if (chosen == null) break;
 
+                var handView = match.EnemyHandView;
+                var view = handView != null ? handView.GetViewFor(chosen) : null;
+
+                if (enemyCursor != null && view != null)
+                {
+                    yield return MoveCursorTo(view.transform.position);
+                    yield return new WaitForSeconds(Random.Range(0.15f, 0.35f));
+                }
+
+                if (view != null) view.SetFaceDown(false, null);
+                yield return new WaitForSeconds(Random.Range(0.7f, 1.1f));
+
+                if (target != null)
+                {
+                    match.SetTargetHighlight(target, true);
+                    if (enemyCursor != null) yield return MoveCursorTo(match.GetMemberViewPosition(target));
+                    yield return new WaitForSeconds(Random.Range(0.3f, 0.6f));
+                }
+
                 match.PlayEnemyCard(chosen, target);
+                match.SetTargetHighlight(target, false);
                 yield return new WaitForSeconds(turnDelaySeconds);
             }
+
+            if (enemyCursor != null) enemyCursor.gameObject.SetActive(false);
 
             if (match.Phase == MatchPhase.EnemyTurn)
             {
                 match.EndTurn(FamilySide.Enemy);
             }
+        }
+
+        private System.Collections.IEnumerator MoveCursorTo(Vector3 screenPos)
+        {
+            Vector2 from = enemyCursor.anchoredPosition;
+            Vector2 to = screenPos;
+            float dist = Vector2.Distance(from, to);
+            float duration = Mathf.Max(0.2f, dist / cursorSpeed);
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                enemyCursor.anchoredPosition = Vector2.Lerp(from, to, Mathf.Clamp01(elapsed / duration));
+                yield return null;
+            }
+            enemyCursor.anchoredPosition = to;
         }
 
         private void PickCardAndTarget(MatchManager match, IReadOnlyList<CardData> hand, ref CardData chosen, ref FamilyMember target)
