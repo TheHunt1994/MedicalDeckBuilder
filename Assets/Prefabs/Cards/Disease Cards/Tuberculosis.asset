@@ -15,7 +15,7 @@ MonoBehaviour:
   cardName: Tuberculosis
   description: 'You can''t stop coughing.  Deals 1 damage every turn until cured.  '
   cardType: 0
-  validTarget: 2
+  validTarget: 1
   requiresTarget: 1
   effects:
   - effectId: 0

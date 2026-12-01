@@ -15,10 +15,10 @@ MonoBehaviour:
   cardName: Broke
   description: Health Care is too expensive, so you get none you poor bitch.
   cardType: 2
-  validTarget: 2
+  validTarget: 1
   requiresTarget: 1
   effects:
-  - effectId: buff_heal_power
+  - effectId: 0
     amount: 0
     duration: 2
   cardArt: {fileID: -1435336056950931562, guid: 33a68847625c67840ba2016b062884f2, type: 3}

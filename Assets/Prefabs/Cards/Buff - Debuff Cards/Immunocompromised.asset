@@ -16,10 +16,10 @@ MonoBehaviour:
   description: You are Immunocompromised.  You take +2 Disease damage for the next
     2 turns
   cardType: 1
-  validTarget: 2
+  validTarget: 1
   requiresTarget: 1
   effects:
-  - effectId: Buff_infection_damage
+  - effectId: 0
     amount: 2
     duration: 2
   cardArt: {fileID: -6764646004708624928, guid: cae59c6f67a20cc49bf187c210cacd82, type: 3}

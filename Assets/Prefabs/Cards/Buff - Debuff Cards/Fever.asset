@@ -15,10 +15,10 @@ MonoBehaviour:
   cardName: Fever
   description: 'You are running a fever.  Take +1 Disease Damage next turn.  '
   cardType: 2
-  validTarget: 2
+  validTarget: 1
   requiresTarget: 1
   effects:
-  - effectId: buff_infection_power
+  - effectId: 0
     amount: 1
     duration: 1
   cardArt: {fileID: -2267755831893841050, guid: 2db94052a0fb8b449868187d96036340, type: 3}

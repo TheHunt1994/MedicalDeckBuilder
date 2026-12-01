@@ -16,13 +16,13 @@ MonoBehaviour:
   description: 'You feel rejunvinated! All diseases reduce their damage by 2 for
     the next 2 turns.  '
   cardType: 2
-  validTarget: 2
+  validTarget: 0
   requiresTarget: 1
   effects:
-  - effectId: buff_damage_power
+  - effectId: 0
     amount: -2
     duration: 2
-  - effectId: buff_infection_power
+  - effectId: 0
     amount: -2
     duration: 2
   cardArt: {fileID: 270744072288030133, guid: d7129becb21463946b17169cbc840b14, type: 3}

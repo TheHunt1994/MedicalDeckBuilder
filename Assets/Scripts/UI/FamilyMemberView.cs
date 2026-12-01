@@ -84,6 +84,14 @@ namespace MedicalDeck.UI
             if (highlightImage != null) highlightImage.color = new Color(1f, 0.15f, 0.15f, 0.5f);
         }
 
+        public void SetTargetHighlight(bool on, bool valid)
+        {
+            if (highlightObject == null) return;
+            highlightObject.SetActive(on);
+            if (highlightImage != null)
+                highlightImage.color = valid ? new Color(0.3f, 1f, 0.4f, 0.45f) : new Color(1f, 0.15f, 0.15f, 0.5f);
+        }
+
         private void HandleEffectText(string text, Color color) => ShowEffectText(text, color);
 
         public void ShowEffectText(string text, Color color)

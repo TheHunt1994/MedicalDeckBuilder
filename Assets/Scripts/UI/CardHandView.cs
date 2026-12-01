@@ -3,6 +3,7 @@ using MedicalDeck.Data;
 using MedicalDeck.Gameplay;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace MedicalDeck.UI
 {
@@ -59,6 +60,7 @@ namespace MedicalDeck.UI
             DragInProgress = true;
             selectedCard = view;
             view.SetSelected(true);
+            foreach (var g in view.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
             match.TrySelectCard(view.Data);
             match.HighlightValidTargets(view.Data, true);
             return true;

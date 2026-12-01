@@ -16,10 +16,10 @@ MonoBehaviour:
   description: 'You live in a pig sty and can get sick easier.  Take +1 disease damage
     from the next illness. '
   cardType: 2
-  validTarget: 2
+  validTarget: 1
   requiresTarget: 1
   effects:
-  - effectId: buff_infection_power
+  - effectId: 0
     amount: 1
     duration: 1
   cardArt: {fileID: -552197998975223666, guid: a5a8376603c136348b6670a2ff650738, type: 3}

@@ -16,7 +16,7 @@ MonoBehaviour:
   description: 'Very deadly virus that has claimed the lives of millions world wide. 
     Causes 2 damage per round for 2 rounds unless cured.  '
   cardType: 0
-  validTarget: 2
+  validTarget: 1
   requiresTarget: 1
   effects:
   - effectId: 0

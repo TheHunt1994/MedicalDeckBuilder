@@ -17,7 +17,7 @@ MonoBehaviour:
     adds +1 to the damage of all diseases.  Countdown is reset when using a cure
     on the infected person.  '
   cardType: 0
-  validTarget: 2
+  validTarget: 1
   requiresTarget: 1
   effects:
   - effectId: 8

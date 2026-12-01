@@ -15,10 +15,10 @@ MonoBehaviour:
   cardName: Malnourished
   description: 'You are Malnurished.  Buffs take one extra turn to apply to the target.  '
   cardType: 2
-  validTarget: 2
+  validTarget: 1
   requiresTarget: 1
   effects:
-  - effectId: buff_heal_power
+  - effectId: 0
     amount: -1
     duration: 1
   cardArt: {fileID: 5507675486939692157, guid: e7093487167f286438ecc2fb6af068c6, type: 3}

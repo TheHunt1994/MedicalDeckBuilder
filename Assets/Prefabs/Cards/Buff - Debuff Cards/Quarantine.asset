@@ -17,16 +17,16 @@ MonoBehaviour:
     or debuffs added.  You can not have any new diseases added to you.  Any diseases
     you already have will be uneffected.  '
   cardType: 2
-  validTarget: 2
+  validTarget: 1
   requiresTarget: 1
   effects:
-  - effectId: buff_heal_power
+  - effectId: 0
     amount: 0
     duration: 3
-  - effectId: buff_damage_power
+  - effectId: 0
     amount: 0
     duration: 3
-  - effectId: buff_infection_power
+  - effectId: 0
     amount: 0
     duration: 3
   cardArt: {fileID: 6847596976020395765, guid: 92fb9bd92945da74aa42b81cb7993dcf, type: 3}

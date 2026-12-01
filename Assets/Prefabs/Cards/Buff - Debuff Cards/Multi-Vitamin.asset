@@ -15,10 +15,10 @@ MonoBehaviour:
   cardName: Multi-Vitamin
   description: 'You are full of vitamins! Take -1 Disease damage for 1 turn. '
   cardType: 2
-  validTarget: 2
+  validTarget: 0
   requiresTarget: 1
   effects:
-  - effectId: buff_infection_power
+  - effectId: 0
     amount: -1
     duration: 1
   cardArt: {fileID: -7473897641944843484, guid: 6c0f7aa1ac494ea4d984de9c0d37c72b, type: 3}

@@ -16,7 +16,7 @@ MonoBehaviour:
   description: 'The most difficult disease to cure.  Takes 2 treatments to fully
     heal.  Will cause 1 damage every round it is not cured.  '
   cardType: 0
-  validTarget: 2
+  validTarget: 1
   requiresTarget: 1
   effects:
   - effectId: 0

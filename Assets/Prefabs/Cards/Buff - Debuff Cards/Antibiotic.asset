@@ -15,10 +15,10 @@ MonoBehaviour:
   cardName: Antibiotic
   description: 'Heal one health state. '
   cardType: 1
-  validTarget: 2
+  validTarget: 0
   requiresTarget: 1
   effects:
-  - effectId: heal
+  - effectId: 0
     amount: 1
     duration: 1
   cardArt: {fileID: -5337345085255305253, guid: 01c5942f05ff26445a0227d3da60b2c5, type: 3}

@@ -16,10 +16,10 @@ MonoBehaviour:
   description: 'Dungeons and Dragons rules apply, after a full nights rest you are
     back to full health.  '
   cardType: 1
-  validTarget: 2
+  validTarget: 0
   requiresTarget: 1
   effects:
-  - effectId: buff_heal_power
+  - effectId: 0
     amount: 5
     duration: 1
   cardArt: {fileID: -2813090194141395899, guid: c98d67268d3a00f45a27f2617ce9f270, type: 3}

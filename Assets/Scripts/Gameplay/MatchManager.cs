@@ -277,8 +277,14 @@ namespace MedicalDeck.Gameplay
             if (card == null) return;
             foreach (var v in AllFamilyViews())
             {
-                if (v != null && v.Member != null)
-                    v.SetTargetableHighlight(on && IsValidTarget(card, v.Member));
+                if (v == null || v.Member == null) continue;
+                if (v.Member.IsDead)
+                {
+                    v.SetTargetHighlight(false, false);
+                    v.SetTargetableHighlight(false);
+                    continue;
+                }
+                v.SetTargetHighlight(on, IsValidTarget(card, v.Member));
             }
         }
 

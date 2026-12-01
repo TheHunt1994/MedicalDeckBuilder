@@ -15,10 +15,10 @@ MonoBehaviour:
   cardName: Booster Shot
   description: -1 Damage from Diseases for the next 4 turns
   cardType: 2
-  validTarget: 2
+  validTarget: 0
   requiresTarget: 1
   effects:
-  - effectId: buff_max_health
+  - effectId: 0
     amount: -1
     duration: 4
   cardArt: {fileID: -1529851192444680987, guid: cbf3055b0235e2d45adf9e30f604ffa4, type: 3}

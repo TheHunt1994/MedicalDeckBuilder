@@ -17,7 +17,7 @@ MonoBehaviour:
     to the people directly to either side of the infected person.  Deals 1 damage
     per turn.  '
   cardType: 0
-  validTarget: 2
+  validTarget: 1
   requiresTarget: 1
   effects:
   - effectId: 0

@@ -16,7 +16,7 @@ MonoBehaviour:
   description: 'Deals 1 damage per turn.  Can only be cured with Multi-Vitamins Cure
     Card.  '
   cardType: 0
-  validTarget: 2
+  validTarget: 1
   requiresTarget: 1
   effects:
   - effectId: 0

@@ -194,13 +194,13 @@ namespace MedicalDeck.EditorTools
 
             var view = go.AddComponent<FamilyMemberView>();
 
-            var nameText = CreateText(go.transform, "NameText", "Name", new Vector2(0, 55), new Vector2(160, 30), 22, TextAnchor.MiddleCenter);
-            var healthText = CreateText(go.transform, "HealthText", "20/20", new Vector2(0, 20), new Vector2(160, 30), 20, TextAnchor.MiddleCenter);
-            var infectionText = CreateText(go.transform, "InfectionText", "", new Vector2(0, -10), new Vector2(160, 30), 20, TextAnchor.MiddleCenter);
-            var buffText = CreateText(go.transform, "BuffText", "", new Vector2(0, -40), new Vector2(160, 30), 14, TextAnchor.MiddleCenter);
-            var effectText = CreateText(go.transform, "EffectText", "", new Vector2(0, 0), new Vector2(200, 40), 22, TextAnchor.MiddleCenter);
+            var nameText = CreateText(go.transform, "NameText", "Name", new Vector2(0, 95), new Vector2(200, 28), 20, TextAnchor.MiddleCenter);
+            var healthText = CreateText(go.transform, "HealthText", "20/20", new Vector2(0, -55), new Vector2(160, 30), 20, TextAnchor.MiddleCenter);
+            var infectionText = CreateText(go.transform, "InfectionText", "", new Vector2(0, -80), new Vector2(160, 26), 18, TextAnchor.MiddleCenter);
+            var buffText = CreateText(go.transform, "BuffText", "", new Vector2(0, -102), new Vector2(220, 22), 12, TextAnchor.MiddleCenter);
+            var effectText = CreateText(go.transform, "EffectText", "", new Vector2(0, 10), new Vector2(200, 40), 22, TextAnchor.MiddleCenter);
             effectText.gameObject.SetActive(false);
-            var artImage = CreateImage(go.transform, "Art", new Vector2(0, 10), new Vector2(140, 90), new Color(0.7f, 0.7f, 0.7f));
+            var artImage = CreateImage(go.transform, "Art", new Vector2(0, 30), new Vector2(140, 90), new Color(0.7f, 0.7f, 0.7f));
             var infectionOverlay = CreateImage(go.transform, "InfectionOverlay", new Vector2(0, 10), new Vector2(140, 90), new Color(0.2f, 0.8f, 0.2f, 0.35f));
             infectionOverlay.gameObject.SetActive(false);
             var highlight = CreateImage(go.transform, "Highlight", Vector2.zero, Vector2.zero, new Color(1f, 0.9f, 0.2f, 0.35f));

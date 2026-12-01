@@ -16,7 +16,7 @@ MonoBehaviour:
   description: 'Your liver is compromsed.  You take +1 more damage from dieases till
     cured.  '
   cardType: 0
-  validTarget: 2
+  validTarget: 1
   requiresTarget: 1
   effects:
   - effectId: 8

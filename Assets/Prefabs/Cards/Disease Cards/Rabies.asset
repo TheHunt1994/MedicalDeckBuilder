@@ -17,7 +17,7 @@ MonoBehaviour:
     with Rabies.  Deals 1 damage per turn.  20% for the pet to attack a member of
     your family at random.  '
   cardType: 0
-  validTarget: 2
+  validTarget: 1
   requiresTarget: 1
   effects:
   - effectId: 0

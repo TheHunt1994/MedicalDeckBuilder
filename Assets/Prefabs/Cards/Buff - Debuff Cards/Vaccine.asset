@@ -15,10 +15,10 @@ MonoBehaviour:
   cardName: Vaccine
   description: 'You become immune to a disease you have not been infected with yet.  '
   cardType: 2
-  validTarget: 2
+  validTarget: 0
   requiresTarget: 1
   effects:
-  - effectId: 
+  - effectId: 0
     amount: 0
     duration: 0
   cardArt: {fileID: -3302928270536799378, guid: 25704f906ab375f4fb205dfc78e05341, type: 3}
